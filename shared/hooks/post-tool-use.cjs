@@ -15,6 +15,7 @@ const os = require('os');
 const crypto = require('crypto');
 const { redact, truncate, homeStrip, singleLine, validateCortexHome } = require('./_lib/redact.cjs');
 const { recordUsage, isBudgetDisabled } = require('./_lib/budget.cjs');
+const { check: checkSlop, format: formatSlop, isProseFile } = require('./_lib/slop.cjs');
 
 const CWD = process.cwd();
 
@@ -230,6 +231,26 @@ function secureAppend(file, data) {
   try { fs.writeSync(fd, data); } finally { fs.closeSync(fd); }
 }
 
+// ---- AI-slop check of written prose ----
+function slopNote(toolName, ti) {
+  const file = ti.file_path || ti.path || '';
+  if (!isProseFile(file)) return '';
+  let text = '';
+  if (toolName === 'Write') text = ti.content || '';
+  else if (toolName === 'Edit') text = ti.new_string || '';
+  else if (toolName === 'MultiEdit') text = (ti.edits || []).map((e) => e.new_string || '').join('\n');
+  if (!text) return '';
+  // an edit carries no file header, so the opt-out is read from the file itself
+  try {
+    const head = fs.readFileSync(file, 'utf8').split('\n').slice(0, 5).join('\n');
+    if (/slop-check:\s*off/i.test(head)) return '';
+  } catch {}
+  const hits = checkSlop(text);
+  if (!hits.length) return '';
+  const where = toolName === 'Write' ? '' : ' (řádky jsou v nově vloženém textu)';
+  return `${formatSlop(hits, path.basename(file))}${where}\nPřepiš to, než text někdo uvidí.`;
+}
+
 // ---- Main ----
 let input = '';
 const MAX_INPUT = 256 * 1024;
@@ -259,6 +280,14 @@ process.stdin.on('end', () => {
         try { fs.writeFileSync(reviewMarkerPath(sessionHash), new Date().toISOString(), { mode: 0o600 }); } catch {}
       }
     }
+
+    // AI-slop check on prose Claude just wrote (David 31. 10. 2026: "ať se tohle už nikdy v celém PC
+    // neděje"). Only the new text, so an edit does not drag up old lines; findings go back to Claude as
+    // context, nothing is blocked. Rules: standards/writing.md, patterns: _lib/slop.cjs.
+    try {
+      const note = slopNote(toolName, ti);
+      if (note) fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: note } }));
+    } catch {}
 
     const cortexRoot = resolveCortexRoot();
     if (!cortexRoot) { process.exit(0); return; }

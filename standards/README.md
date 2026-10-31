@@ -41,6 +41,7 @@
 | | [Voice](./voice.md) | Should-have | Cross-skill identity + citation discipline + 5 failure-mode templates; warning |
 | | [Skills](./skills.md) | Should-have | agentskills.io SKILL.md spec adoption; required for shared skills |
 | | [Skill validation](./skill-validate.md) | Should-have | 3-tier validator (spec / Claude Code / cortex opinion) + ToxicSkills security regex pass; Sprint 2.22 v0 |
+| | [Writing](./writing.md) | Should-have | Anti-slop rules for every text a person reads (CZ + EN); PostToolUse hook checks written .md/.html/.txt/locale JSON via `shared/hooks/_lib/slop.cjs`, `bin/cortex-slop.cjs` for stdin |
 | | [Visual taste](./visual-taste.md) | Should-have | Anti-slop rules for frontend (3 dials · em-dash ban · pre-flight checklist · GSAP skeletons); consumed by `designer` Phase 2-3; MIT-vendored from taste-skill (Sprint 2.40) |
 | **📚 Supporting** | [Test types catalog](./test-types-catalog.md) | Reference | Catalogue of test kinds (unit/contract/integration/property/mutation/eval) |
 | | [Story sizing](./story-sizing.md) | Reference | Story-sizing heuristic for PROGRESS.md |
