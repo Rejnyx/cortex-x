@@ -1,5 +1,6 @@
 ---
 name: ssot-enforcer
+effort: medium
 description: Scans diff for SSOT (Single Source of Truth) violations per cortex-x/standards/ssot.md. Detects duplicated constants, hardcoded labels that should be in config, copy-paste code that should be extracted, multiple sources of truth for the same knowledge.
 tools:
   - Read

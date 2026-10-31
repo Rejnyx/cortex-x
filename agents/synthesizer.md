@@ -1,5 +1,6 @@
 ---
 name: synthesizer
+effort: high
 description: Reads parallel research outputs (planner-dispatched topics) and writes the per-project recommendations.md plus a § Stack reality check section appended to CLAUDE.md. Enforces three-hop citation traceability (claim → finding ID → source URL). Used in Phase 5 Adapt (new-project) and Phase 5 Synthesis (existing-project-audit).
 model: sonnet
 ---

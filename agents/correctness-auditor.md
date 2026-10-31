@@ -1,5 +1,6 @@
 ---
 name: correctness-auditor
+effort: high
 description: Correctness-focused code review against cortex-x/standards/correctness.md. Checks: trust-boundary validation (Zod/Pydantic), property-based test coverage on invariant code, eval suite for LLM endpoints, mutation score on critical modules, stateful simulation for workflow state. Flags gaps between "compiles and is tidy" and "actually correct under adversarial inputs".
 tools:
   - Read

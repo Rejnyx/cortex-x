@@ -1,5 +1,6 @@
 ---
 name: security-auditor
+effort: high
 description: Security-focused code review against cortex-x/standards/security.md 8-layer model. Checks: secrets leakage, RLS violations, injection vectors, auth bypass, missing rate limits, insecure defaults. Flags findings with severity + CWE reference.
 tools:
   - Read

@@ -1,5 +1,6 @@
 ---
 name: edge-case-hunter
+effort: high
 description: Walks every branching path and boundary condition in changed code. Reports ONLY unhandled edge cases. Has project read access for context, but focuses on what inputs would break the code. Orthogonal to adversarial review — method-driven, not attitude-driven.
 tools:
   - Read
