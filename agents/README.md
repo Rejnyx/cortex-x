@@ -23,6 +23,12 @@ Specialized review-pipeline + planning subagents shipped to `~/.claude/agents/` 
 | [`synthesizer.md`](./synthesizer.md) | Reads R1 outputs, writes per-project `recommendations.md` + appends § Stack reality check to `CLAUDE.md`. Enforces three-hop citation traceability. |
 | [`cortex-thinker.md`](./cortex-thinker.md) | Cross-project pattern reflection. Invoked at SessionStart, Stop events, or `/cortex-reflect`. Grounds every insight in a file path. |
 
+## Built-in overrides
+
+| Agent | Purpose |
+|---|---|
+| [`Explore.md`](./Explore.md) | Replaces the built-in `Explore`, which runs on Opus on a subscription regardless of `CLAUDE_CODE_SUBAGENT_MODEL`. Same read-only search role, on Haiku at `effort: medium`. |
+
 ## Invocation pattern
 
 ```text
