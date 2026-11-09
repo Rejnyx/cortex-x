@@ -141,6 +141,7 @@ function indexLinks(indexText) {
 
 // Bigger than this is far past the loader limit already; don't parse it.
 const INDEX_READ_CAP = 1024 * 1024;
+const SUB_INDEX_RE = /[-_](rejstrik|registry)\.md$/i;
 
 /** ISO-ish date not in the future, else NaN — "7.5.2026" or a typo'd year must not mask staleness. */
 function parseModified(value, nowMs) {
@@ -155,6 +156,17 @@ function inspectAutoMemory(dir, nowMs, { foldCase = process.platform === 'win32'
   const indexText = indexBytes <= INDEX_READ_CAP ? fs.readFileSync(indexPath, 'utf8') : '';
   const key = (name) => (foldCase ? name.toLowerCase() : name);
   const links = indexLinks(indexText);
+  // A sub-index linked from MEMORY.md (e.g. klienti-rejstrik.md) holds a group
+  // that would not fit under the loader limit. Files it links are reachable.
+  // One level deep, and only sub-indexes sitting in the memory folder itself:
+  // their links resolve against `dir`, and `../` must not read outside it.
+  for (const l of [...links]) {
+    if (l.includes('/') || !SUB_INDEX_RE.test(l)) continue;
+    try {
+      const p = path.join(dir, l);
+      if (fs.statSync(p).size <= INDEX_READ_CAP) for (const s of indexLinks(fs.readFileSync(p, 'utf8'))) links.add(s);
+    } catch { /* a missing sub-index is reported under `missing` */ }
+  }
   const linkKeys = new Set([...links].map(key));
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'MEMORY.md');
 

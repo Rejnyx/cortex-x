@@ -206,6 +206,30 @@ describe('inspectAutoMemory', () => {
     assert.deepEqual(health.inspectAutoMemory(dir, NOW, { foldCase: false }).orphans, ['folder.md', 'mtime_old.md', 'orphan.md']);
   });
 
+  test('files linked from a sub-index are not orphans, and its dead links are missing', () => {
+    const sub = tmp('subindex');
+    try {
+      fs.writeFileSync(path.join(sub, 'MEMORY.md'), '- [Klienti](klienti-rejstrik.md) — names\n- [Direct](direct.md) — ok\n');
+      fs.writeFileSync(path.join(sub, 'klienti-rejstrik.md'), '- [Client A](client-a.md) — a\n- [Gone client](gone-client.md) — deleted\n');
+      writeMemory(sub, 'direct.md', { modified: daysAgo(1).toISOString() });
+      writeMemory(sub, 'client-a.md', { modified: daysAgo(1).toISOString() });
+      writeMemory(sub, 'loose.md', { modified: daysAgo(1).toISOString() });
+      // An ordinary note whose name merely ends in "index" is not a sub-index.
+      fs.appendFileSync(path.join(sub, 'MEMORY.md'), '- [Search notes](search-index.md) — note\n');
+      fs.writeFileSync(path.join(sub, 'search-index.md'), '- [Loose](loose.md) — cross-reference only\n');
+      // A sub-index outside the memory folder root is not followed.
+      fs.mkdirSync(path.join(sub, 'nested'));
+      fs.writeFileSync(path.join(sub, 'nested', 'x-rejstrik.md'), '- [B](client-b.md) — b\n');
+      fs.appendFileSync(path.join(sub, 'MEMORY.md'), '- [Nested](nested/x-rejstrik.md) — nested\n');
+      writeMemory(sub, 'client-b.md', { modified: daysAgo(1).toISOString() });
+      const r = health.inspectAutoMemory(sub, NOW, { foldCase: false });
+      assert.deepEqual(r.orphans, ['client-b.md', 'loose.md']);
+      assert.deepEqual(r.missing, ['gone-client.md']);
+    } finally {
+      fs.rmSync(sub, { recursive: true, force: true });
+    }
+  });
+
   test('with case folding, a differently-cased link still counts as linking the file', () => {
     withIndexSuffix(dir, '\n- [Orphan](Orphan.md) — case differs', () => {
       assert.ok(!health.inspectAutoMemory(dir, NOW, { foldCase: true }).orphans.includes('orphan.md'));
