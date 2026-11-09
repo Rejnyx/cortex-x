@@ -157,6 +157,14 @@ function inventoryPrompts() {
     .sort(byName);
 }
 
+// A description with ": " inside must be a quoted YAML scalar; read it as plain text.
+function unquoteYaml(s) {
+  const single = s.match(/^'([\s\S]*)'$/);
+  if (single) return single[1].replace(/''/g, "'");
+  const double = s.match(/^"([\s\S]*)"$/);
+  return double ? double[1].replace(/\\"/g, '"') : s;
+}
+
 function inventoryAgents() {
   return safeList('agents', f => f.endsWith('.md'))
     .map(p => {
@@ -171,7 +179,7 @@ function inventoryAgents() {
         const descMatch = fm[1].match(/^description:\s*(.+)$/m);
         const toolMatch = fm[1].match(/^tools:\s*(.+)$/m);
         if (nameMatch) name = nameMatch[1].trim();
-        if (descMatch) description = descMatch[1].trim();
+        if (descMatch) description = unquoteYaml(descMatch[1].trim());
         if (toolMatch) tools = toolMatch[1].trim();
       }
       return {
