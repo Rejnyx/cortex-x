@@ -23,13 +23,20 @@ function loadLib() {
 function main(argv) {
   const { check, format } = loadLib();
   const args = argv.slice(2);
-  if (!args.length || args.includes('-h') || args.includes('--help')) {
+  const help = args.includes('-h') || args.includes('--help');
+  if (!args.length || help) {
     process.stdout.write('cortex-slop <file>... | cortex-slop -  (stdin)\n');
-    return 2;
+    return help ? 0 : 2;
   }
   let found = 0;
   for (const a of args) {
-    const text = a === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(a, 'utf8');
+    let text;
+    try {
+      text = a === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(a, 'utf8');
+    } catch (e) {
+      process.stderr.write(`cortex-slop: cannot read ${a}: ${e.code || e.message}\n`);
+      return 2;
+    }
     const hits = check(text);
     found += hits.length;
     if (hits.length) process.stdout.write(format(hits, a === '-' ? 'stdin' : a, 50) + '\n');

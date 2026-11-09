@@ -480,6 +480,7 @@ emit_delegate_shim cortex-skill-validate   cortex-skill-validate.cjs
 emit_delegate_shim cortex-dream            cortex-dream.cjs
 emit_delegate_shim cortex-insights         cortex-insights.cjs
 emit_delegate_shim cortex-usage            cortex-usage.cjs
+emit_delegate_shim cortex-slop             cortex-slop.cjs
 
 # Install default agents to ~/.claude/agents/ for Claude Code discovery.
 #
