@@ -6,6 +6,8 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { parseProgress, activeSection, summaryLine } = require('./_lib/progress.cjs');
+const { frozenReason } = require('./_lib/trackers.cjs');
 const ROOT = process.cwd();
 
 function readFile(fp) {
@@ -20,43 +22,16 @@ function getProjectName() {
   return path.basename(ROOT);
 }
 
+/**
+ * Sprint state from PROGRESS.md. Parsing is in _lib/progress.cjs, shared with
+ * pre-compact.cjs — both hooks used to carry their own copy and both reported
+ * a closed phase as active with a made-up story count.
+ */
 function getActiveSprint(progress) {
-  if (!progress) return { name: null, stories: [], nextStory: null };
-  const lines = progress.split('\n');
-  const stories = [];
-  let inActive = false;
-  let sprintName = null;
-  let nextStory = null;
-
-  for (const line of lines) {
-    // Detect active sprint/phase (### or ####, NOT marked done)
-    if (/^#{2,4}\s+.*(Sprint|Fáze|Phase|Milestone|V\d)/i.test(line) && !line.includes('done') && !line.match(/[✅✓☑]/)) {
-      if (inActive) break; // only first active
-      inActive = true;
-      sprintName = line.replace(/^#{2,4}\s+/, '').trim();
-    } else if (/^#{2,4}\s+.*(Sprint|Fáze|Phase|Milestone|V\d)/i.test(line) && (line.includes('done') || line.match(/[✅✓☑]/))) {
-      inActive = false;
-    }
-
-    // Parse story rows in tables or checklists
-    if (inActive) {
-      if (/^\|/.test(line) && !line.includes('---') && !/Story|Popis|Status|Description/i.test(line)) {
-        stories.push(line.trim());
-        if (!nextStory && /pending|todo|⬜|planned/i.test(line)) {
-          const match = line.match(/\|\s*([\w\d.]+)\s*\|/);
-          if (match) nextStory = match[1];
-        }
-      }
-      // Checklist format: - [ ] or - [x]
-      if (/^[-*]\s+\[[ x]\]/i.test(line)) {
-        stories.push(line.trim());
-        if (!nextStory && /\[ \]/.test(line)) {
-          nextStory = line.replace(/^[-*]\s+\[ \]\s*/, '').slice(0, 60);
-        }
-      }
-    }
-  }
-  return { name: sprintName, stories, nextStory };
+  if (!progress) return { name: null, parsed: null, nextStory: null };
+  const parsed = parseProgress(progress);
+  const next = parsed.unfinished.find((s) => s.state === 'pending');
+  return { name: activeSection(parsed), parsed, nextStory: next ? next.id : null };
 }
 
 function exec(cmd) {
@@ -70,7 +45,7 @@ const hasMemory = fs.existsSync(path.join(ROOT, 'MEMORY.md')) ||
   fs.existsSync(path.join(ROOT, '.claude', 'memory', 'MEMORY.md'));
 const recovery = readFile('.claude/compact-state.md');
 
-const { name: sprint, stories, nextStory } = getActiveSprint(progress);
+const { name: sprint, parsed, nextStory } = getActiveSprint(progress);
 const branch = exec('git branch --show-current');
 const commits = exec('git log --oneline -5');
 const status = exec('git status --short');
@@ -98,15 +73,22 @@ try {
 }
 
 // Sprint tracking
-if (sprint) {
-  ctx.push(`Active Phase: ${sprint}`);
+if (parsed && parsed.counts.total > 0) {
+  ctx.push(`Progress: ${summaryLine(parsed.counts)}`);
+  if (sprint) ctx.push(`Next unfinished section: ${sprint}`);
   if (nextStory) ctx.push(`Next Story: ${nextStory}`);
-  if (stories.length > 0) {
-    const done = stories.filter(s => /done|✅|✓|☑|\[x\]/i.test(s)).length;
-    ctx.push(`Progress: ${done}/${stories.length} stories`);
-  }
+  const wip = parsed.stories.filter(s => s.state === 'in-progress');
+  const blocked = parsed.stories.filter(s => s.state === 'blocked');
+  if (wip.length) ctx.push(`In progress: ${wip.map(s => s.id).join(', ')}`);
+  if (blocked.length) ctx.push(`Blocked: ${blocked.map(s => s.id).join(', ')}`);
 } else if (progress) {
-  ctx.push('PROGRESS.md exists but no active sprint detected');
+  ctx.push('PROGRESS.md exists but no stories detected');
+}
+// "Nic nesmí být zamrzlé" (David 9. 11. 2026): a tracker that no longer matches reality is fixed
+// first — update the states, or move a finished log to history (archive/…-historie.md).
+if (progress) {
+  const why = frozenReason(path.join(ROOT, 'PROGRESS.md'), progress, parsed);
+  if (why) ctx.push(`FROZEN PROGRESS.md (${why}): update it or move it to history before working from it.`);
 }
 
 // Git state
@@ -539,24 +521,6 @@ try {
   }
 } catch {
   // Probe failed (permissions, race) — non-blocking; skip the nudge silently.
-}
-
-// Sprint 1.7.6 — Steward activation surface. If the project has a
-// recommendations.md (the Steward input file) but no steward.yml workflow
-// AND no halt switch active, surface ONE line nudge so the user discovers
-// the autopilot without re-grepping docs.
-try {
-  const os = require('os');
-  const recsPath = path.join(ROOT, 'cortex', 'recommendations.md');
-  const stewardWorkflow = path.join(ROOT, '.github', 'workflows', 'steward.yml');
-  const stewardHalt = path.join(os.homedir(), '.cortex', 'STEWARD_HALT');
-  if (fs.existsSync(recsPath) && !fs.existsSync(stewardWorkflow) && !fs.existsSync(stewardHalt)) {
-    ctx.push('');
-    ctx.push('→ Steward ready to activate: paste ~/.claude/shared/prompts/steward-setup.md');
-    ctx.push('  (autonomous nightly autopilot: reads recommendations.md, opens draft PR overnight, ~$0.0008/run)');
-  }
-} catch (_) {
-  // Path probes failed — non-blocking augmentation; skip the nudge.
 }
 
 console.log(JSON.stringify({

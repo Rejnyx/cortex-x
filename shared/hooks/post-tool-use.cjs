@@ -289,6 +289,28 @@ process.stdin.on('end', () => {
       if (note) fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: note } }));
     } catch {}
 
+    // Research and memory go into the ~/.cortex git archive (index, mirror, commit), so nothing written
+    // there can be lost and there is always something to point to (David 9. 11. 2026). _lib/archiv.cjs.
+    // The git work runs detached: a commit that outlives the hook timeout would be killed and leave index.lock.
+    const archiv = (args) => {
+      try {
+        const c = require('child_process').spawn(process.execPath, [path.join(__dirname, '_lib', 'archiv.cjs'), ...args],
+          { detached: true, stdio: 'ignore', windowsHide: true });
+        c.on('error', () => {});
+        c.unref();
+      } catch {}
+    };
+    if (/^(Write|Edit|MultiEdit)$/.test(toolName)) {
+      const file = ti.file_path || ti.path || '';
+      try { if (require('./_lib/archiv.cjs').druh(file)) archiv(['--soubor', file]); } catch {}
+    } else if (toolName === 'Bash' || toolName === 'PowerShell') {
+      // a shell edit (python, sed, cp) into research or memory bypasses Write/Edit: catch up in full.
+      // Only for commands that can write; `ls memory/` or `grep … MEMORY.md` must not start a sync.
+      const cmd = String(ti.command || '');
+      const writes = /[^2&]>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-i|\bpython|\bnode\b|Copy-Item|Move-Item|Remove-Item|Set-Content|Add-Content|Out-File|New-Item/i;
+      if (/\.cortex[\\/]+research|[\\/]memory[\\/]|MEMORY\.md/i.test(cmd) && writes.test(cmd)) archiv(['--vse', 'archiv: zmena pres shell']);
+    }
+
     const cortexRoot = resolveCortexRoot();
     if (!cortexRoot) { process.exit(0); return; }
 
