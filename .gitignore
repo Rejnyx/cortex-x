@@ -229,3 +229,6 @@ pre-pii-purge-*
 # future iteration can re-derive from the same corpus; the distilled skill is
 # the public deliverable, the raw 10k-word reports are not.
 /deep-research/
+
+# hook budget journal (shared/hooks/_lib/budget.cjs), runtime data
+journal/.budget.jsonl
