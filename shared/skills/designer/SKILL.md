@@ -1,6 +1,6 @@
 ---
 name: designer
-description: Senior front-end designer flow — Phase 0 DS bootstrap from repo, Phase 1 intake (image/sketch/vibe inputs), Phase 1.5 plan gate, Phase 2 library + image-gen MCP, Phase 3 parallel worktree exploration with DS-conformance gate, Phase 4 live dev server iteration, Phase 5 handoff via Stitch DESIGN.md + STYLE.md SSOT split. Opt-in Award mode (`--award`) overrides phases with Awwwards-SOTD discipline from reverse-engineering 25 winners. Auto-invokes proactively when user signals UI/UX intent BEFORE writing markup — natural triggers (CZ+EN): "design this/me a landing/dashboard/hero/signup", "navrhni mi web/landing/dashboard/komponentu", "udělej mi web/stránku", "vytvoř hero/landing/sekci/UI", "potřebuju UI/UX/design", "build me a landing/website/homepage", "make it look premium/playful/brutalist", "redesign this", "redesignuj X", or explicit `/designer`. User doesn't need to know the skill exists — cortex offers it. Add `--award` for portfolio/agency/SOTD-targeted work.
+description: Designs front-end UI as a senior designer — DS bootstrap from repo, intake (image/sketch/vibe), plan gate, library + image-gen MCP, parallel worktree variants with DS-conformance gate, live dev-server iteration, handoff via DESIGN.md + STYLE.md. `--award` = Awwwards-SOTD discipline. `--audit` = declutter an EXISTING UI (heuristic pass, fix in place, verify by clicking; no variants). Triggers (CZ+EN), auto-invoke before writing markup: "design me a landing/dashboard/hero/signup", "navrhni mi web/landing/komponentu", "udělej mi web/stránku", "vytvoř hero/sekci/UI", "potřebuju UI/UX/design", "build me a landing/homepage", "make it look premium/playful", "redesign this", "redesignuj X", explicit `/designer`. Existing UI feels cluttered ("je to přeplácané", "moc textu", "vylaď design", "is the design OK", "declutter", "polish the UI") → `--audit`.
 disable-model-invocation: false
 ---
 
@@ -18,6 +18,7 @@ Grounded in the public post-mortem of Claude Design and the 2026 AI design tool 
 - "navrhni mi <X>" / "design me <X>"
 - "vytvoř landing page / dashboard / hero section / pricing block / signup flow"
 - After `/start` or `/audit` finishes and the operator wants to design the front-end layer specifically
+- The UI **already exists** and the complaint is density or polish ("je to přeplácané", "moc textu", "vylaď to celé", "is the design OK?") → **Audit mode** below, not Phases 0–5
 
 If the operator is already mid-implementation and just asks for one small visual tweak, **don't run the full flow** — that's a 1-line CSS edit, not a design session. Run the full flow only when scope ≥ "a whole page / component" and there's design ambiguity to resolve.
 
@@ -146,6 +147,7 @@ If the project has Claude Code with MCP support, suggest enabling:
 | **Stitch MCP** (`@_davideast/stitch-mcp`) | gcloud OAuth + ADC + GCP project, Stitch in Beta | Bidirectional: agent prompts Stitch → pulls HTML/screenshots back. Apache-2.0, Google-maintained. Pin `@google/stitch-sdk@~0.3` (pre-1.0 risk) |
 | **figma MCP** | Paid Figma plan + PAT | Only if operator has existing Figma designs to import |
 | **imagegen-mcp** | Multi-provider fallback | GPT-Image / Imagen 4 / FLUX / Recraft / Nano Banana in one server |
+| **Inspo MCP** (`inspo`, user scope, `npx -y inspo-mcp@0.2.0`) | Zero-config, wired 2026-11-12 | 2,320 pages from 832 real sites, desktop + mobile, palettes, fonts, macrostructures. Start with `recommend(brief)`. The stdio form searches a cached catalogue locally; never wire the hosted URL for client briefs |
 
 ## Phase 3 — Parallel worktree exploration
 
@@ -221,10 +223,14 @@ Once a direction is picked, iterate on it in-place. NO more worktrees — that w
 
 Standard iteration moves:
 
-1. **Reference replay** — operator drops a reference URL/screenshot; you re-analyze with Opus 4.7's vision and refine the existing page toward it
-2. **Section swap** — replace one section (pricing, testimonials, CTA) with a fresh variation while keeping the rest
-3. **Motion pass** — once layout is locked, add GSAP/Lenis touches in one focused commit
-4. **Polish pass** — typography rhythm, color contrast, spacing scale, micro-copy
+1. **Reference replay**: operator drops a reference URL/screenshot; you re-analyze with Opus 4.7's vision and refine the existing page toward it
+2. **Section swap**: replace one section (pricing, testimonials, CTA) with a fresh variation while keeping the rest
+3. **Motion pass**: once layout is locked, add GSAP/Lenis touches in one focused commit
+4. **Polish pass**: typography rhythm, color contrast, spacing scale, micro-copy
+5. **Reference critic**: whenever the page was built from references, score it before the operator sees it and after every round of fixes: side-by-side pairs (`side-by-side.cjs` in this skill), two fresh-context critics (Sonnet agent + Codex), a numeric bar, calibration from the operator's estimate, round cap 3. Full procedure and rubric: [`references/reference-critic.md`](./references/reference-critic.md)
+6. **AI-look check**: the ban list in [visual-taste.md § 3](../../../standards/visual-taste.md) plus `node ~/tools/hallmark/skills/hallmark/scripts/sloplint.mjs <page> --render` (Hallmark, MIT, read-only second opinion)
+
+Build the design without animations first; add motion only after the static page passes the critic (move 3).
 
 ### Live dev server loop (Onlook + Bolt pattern)
 
@@ -259,6 +265,8 @@ When the operator says "this is good," do the handoff:
 - **Don't import 12 libraries.** Pick one primary + one animation + one smooth-scroll, max.
 - **Don't generate "designer-coded" CSS variables as opaque tokens.** Use Tailwind utility classes that map to a documented theme — readable diffs matter for the iteration loop.
 - **Don't skip screenshots in worktree reports.** Operator can't compare 3 variations by reading three diffs.
+- **Don't judge your own build.** A page made from references gets scored by fresh-context critics, not by the agent that built it (`references/reference-critic.md`).
+- **Don't patch a render bug a fourth time.** A glitch that survives obvious fixes is a wrong diagnosis: reproduce it first, then follow [`references/visual-debugging.md`](./references/visual-debugging.md).
 - **Don't claim "I designed this" if you imported a pre-built Aceternity hero verbatim.** Cite the source in the commit message.
 - **Don't rename `cortex/STYLE.md` → `cortex/DESIGN.md`.** Both coexist — DESIGN.md is portable tokens (Stitch schema, ~40% coverage), STYLE.md is cortex rationale (the other 60%).
 - **Don't use Stitch MCP for greenfield without justification.** gcloud OAuth + GCP project setup is heavy friction vs zero-config shadcn MCP; default flow is shadcn MCP + worktrees.
@@ -291,6 +299,20 @@ brief (Phase 1), narrower verified library palette (Phase 2), the hard type +
 color craft gate (Phase 2.5), signature-interaction variants (Phase 3), required
 craft passes (Phase 4), submission-ready handoff (Phase 5), plus the award-mode
 anti-patterns and the empirical basis behind every frequency cited there.
+
+## Audit mode (`--audit`) — declutter an existing UI
+
+Applied when the operator invokes `/designer --audit` or the UI already exists
+and the ask is "too much / messy / polish it / is the design OK". Phases 0–5
+are built for new pages (intake, palette, variant worktrees) and mostly do not
+apply: the design system is given and the right answer per finding is
+usually removal or re-weighting, not a new direction.
+
+**When audit mode is active, read [`references/audit-mode.md`](./references/audit-mode.md)**
+and follow it: capture every screen with word/button counts (A1), the
+11-point heuristic pass (A2), report (A3), fix in place keeping test ids (A4),
+verify by clicking — layout shift on focus and portaled popovers under modals
+are the two bugs screenshots miss (A5), before/after evidence (A6).
 
 ## References
 

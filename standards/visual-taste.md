@@ -133,6 +133,24 @@ Run before declaring any frontend task complete. Each item is a binary pass/fail
 - [ ] **Hero needs a real visual.** Text + gradient blob is a placeholder, not a hero.
 - [ ] **No fake "Sarah Chen / John Doe" names + no fake-perfect numbers** for placeholder data (use organic data: `47.2%`, `+1 (312) 847-1928`, locale-appropriate names).
 
+### AI-look ban list (added 2026-11-12)
+
+Merged from Leon Lin's Cook skill (`references/rules.md`, MIT) and Hallmark's gates (MIT,
+github.com/Nutlope/hallmark). One item alone can be a deliberate choice; three or more on one page
+read as machine-made. Banning one pattern makes the model drift to the next default, so the list is a
+floor and the reference critic (`designer/references/reference-critic.md`) judges the whole page.
+
+- [ ] **No purple or violet** as the default accent, gradient or glow. Only when the brand owns it.
+- [ ] **No beige or cream** page ground by default.
+- [ ] **No random serif display face** next to a sans system without a brand reason.
+- [ ] **No monospace uppercase labels** as decoration.
+- [ ] **No 01 / 02 / 03 counters** on steps, cards or sections. Order shows through layout.
+- [ ] **No glowing orbs or blurred blobs**, no shockwave rings popping out of things, no decorative particles, no long thin decorative lines.
+- [ ] **No single coloured word** in a headline as the only emphasis device.
+- [ ] **No newsletter sign-up** closing every page unless the brief sells a newsletter.
+- [ ] **No form that says thanks without sending.** A prototype without a backend says so in the confirmation.
+- [ ] **Mechanical check:** `node ~/tools/hallmark/skills/hallmark/scripts/sloplint.mjs <page> --render`. Read-only second opinion; a reflex gate may be overruled with a written reason. Read the findings under the HTML file first (eyebrows, hero fill, empty pictures, contrast, words per screen); most FAILs under the CSS file are token hygiene (colour literals, pure `#fff`). It writes screenshots to `<project>/.hallmark/shots/`, keep that folder out of deploys.
+
 ### Motion
 
 - [ ] **`prefers-reduced-motion` honored** for everything above `MOTION_INTENSITY > 3`. Infinite loops, parallax, scroll-hijack, magnetic physics must collapse to static / instant under reduced motion.
