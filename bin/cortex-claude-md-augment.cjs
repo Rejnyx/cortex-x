@@ -95,7 +95,7 @@ You are working in an environment where cortex-x is installed (~/.claude/shared/
 
 **Memory.** Per-project \`MEMORY.md\` (this project). Cross-project library: \`$CORTEX_DATA_HOME/projects/<slug>.md\` (populate via paste \`prompts/cortex-sync.md\` at end of session). Sprint state: \`PROGRESS.md\` (pending/in-progress/done/blocked). Check memory before assumptions; recall, then verify the file/symbol still exists before acting on it.
 
-**Discoverability.** Type \`/cortex-help\` to see the slash command menu. \`/cortex-init\` (new project) · \`/audit\` (existing) · \`/test-audit\` (QA lens) · \`/designer\` (UI) · \`/cortex-doctor\` (health check). For nightly autonomous work: \`steward-setup.md\`.
+**Discoverability.** Type \`/cortex-help\` to see the slash command menu. \`/cortex-init\` (new project) · \`/audit\` (existing) · \`/test-audit\` (QA lens) · \`/designer\` (UI) · \`/cortex-doctor\` (health check).
 
 **Safety hooks** are registered in \`~/.claude/settings.json\` if you ran \`cortex-hooks-register\` post-install. Verify: \`cortex-doctor --json\`. Without hooks: no block-destructive guard, no SessionStart context, no auto-orchestrate parallel-agent nudge.
 
@@ -115,7 +115,7 @@ You are working in an environment where cortex-x is installed (~/.claude/shared/
 
 **\`ultrathink\` for architecture decisions / non-trivial refactors / ambiguous bug reports.** Prefix the prompt with the literal token \`ultrathink\` to switch to the 32K-token thinking budget tier (other tiers: \`think\` 4K, \`think hard\`/\`megathink\` 10K). Not every task needs it; lean toward more thinking when the cost of being wrong is high.
 
-**Parallel features → \`claude --worktree <name>\`** (shorthand \`-w\`). Each gets isolated \`.claude/worktrees/<name>/\` on branch \`worktree-<name>\`. Run from the primary worktree before sleeping — cortex Steward refuses to run in a non-primary worktree by default (\`STEWARD_WORKTREE_DENIED\`).
+**Parallel features → \`claude --worktree <name>\`** (shorthand \`-w\`). Each gets isolated \`.claude/worktrees/<name>/\` on branch \`worktree-<name>\`.
 
 **Filesystem-isolate risky subagents with \`isolation: worktree\`.** When dispatching an Agent that WRITES (autonomous loops, bulk refactors, anything that could corrupt the tree), pass \`isolation: "worktree"\` so it works on a throwaway copy — auto-cleaned if it makes no changes, otherwise the branch + path are returned. Read-only review agents (\`blind-hunter\`, \`ssot-enforcer\`, …) don't need it. This is the native containment for the lethal-trifecta risk that \`/ralph-loop\` documents.
 

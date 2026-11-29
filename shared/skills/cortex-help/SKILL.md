@@ -99,7 +99,6 @@ Full machine-readable registry with exact counts + descriptions: [`cortex/capabi
 
 ### Don't see what you want?
 
-- For autonomous nightly runs (Steward), see [`docs/steward-usage.md`](../../../docs/steward-usage.md)
 - For the full project trajectory roadmap, see [`docs/steward-roadmap.md`](../../../docs/steward-roadmap.md)
 - For one-line summary of "what is cortex-x", see [`README.md`](../../../README.md)
 - For mental model + SSOT contract, see [`CLAUDE.md`](../../../CLAUDE.md)
