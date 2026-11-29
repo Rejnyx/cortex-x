@@ -1,6 +1,6 @@
 # cortex-x — capability registry
 
-> **AUTO-GENERATED** by [`bin/cortex-capabilities.cjs`](../bin/cortex-capabilities.cjs). Re-run `npm run capabilities` to refresh. Last generated: 2026-09-25T09:49:00.567Z
+> **AUTO-GENERATED** by [`bin/cortex-capabilities.cjs`](../bin/cortex-capabilities.cjs). Re-run `npm run capabilities` to refresh. Last generated: 2026-11-29T19:15:55.060Z
 
 > Single source of truth for "what cortex-x can do today." Sprint 2.15 ships this as operator-facing answer to *"I do not even know what we have anymore"* and as future Steward system-prompt injection substrate.
 
@@ -11,14 +11,14 @@
 | Steward action_kinds | 21 |
 | Steward primitives (`bin/steward/_lib/`) | 54 |
 | Universal hooks (`shared/hooks/`) | 11 |
-| Standards (rule tiers 0-3) | 35 |
+| Standards (rule tiers 0-3) | 37 |
 | Profiles (`profiles/`) | 11 |
 | Prompts (`prompts/`) | 20 |
-| Review-pipeline agents (`agents/`) | 10 |
+| Review-pipeline agents (`agents/`) | 11 |
 | GitHub workflows | 23 |
-| Tests total | 3253 (unit 2950 · contract 114 · integration 189 · smoke 0) |
-| Runtime LoC (`bin/`) | 36,169 |
-| Test LoC (`tests/`) | 45,368 |
+| Tests total | 3275 (unit 2972 · contract 114 · integration 189 · smoke 0) |
+| Runtime LoC (`bin/`) | 36,229 |
+| Test LoC (`tests/`) | 45,670 |
 
 > _Test count is computed via regex over `test()`/`it()` invocations across `tests/{unit,contract,integration,smoke}/`. The authoritative count for CI/release gating is whatever `npm test` reports (Node test runner) — currently slightly higher (~2339 at HEAD) because `describe()` blocks and some `.skip`/`.todo` variants resolve differently. Both numbers track the same suite; the regex is the discovery-surface estimate, `npm test` is the gate._
 
@@ -122,14 +122,14 @@ Claude Code session hooks shipped to `~/.claude/shared/hooks/` via install. Appl
 | [`post-compact`](../shared/hooks/post-compact.cjs) | cortex-x PostCompact hook — completes the compaction recovery loop. |
 | [`post-tool-use`](../shared/hooks/post-tool-use.cjs) | ---- Silent error log (observability for catch-swallowed failures) ---- |
 | [`pre-commit-review-gate`](../shared/hooks/pre-commit-review-gate.cjs) | cortex-x PreToolUse hook — commit-time review gate. |
-| [`pre-compact`](../shared/hooks/pre-compact.cjs) | Build recovery file |
+| [`pre-compact`](../shared/hooks/pre-compact.cjs) | Build recovery file. Unfinished stories only, and capped: a long PROGRESS.md |
 | [`pre-tool-use`](../shared/hooks/pre-tool-use.cjs) | ---- Silent error log (mirrors post-tool-use.cjs, shares redact lib) ---- |
-| [`session-start`](../shared/hooks/session-start.cjs) | // Detect active sprint/phase (### or ####, NOT marked done) |
+| [`session-start`](../shared/hooks/session-start.cjs) | Detect project files |
 | [`subagent-start`](../shared/hooks/subagent-start.cjs) | cortex-x SubagentStart hook — discipline propagation into subagents. |
 | [`task-completed`](../shared/hooks/task-completed.cjs) | cortex-x TaskCompleted hook — verification gate. |
 | [`tirith-scan`](../shared/hooks/tirith-scan.cjs) | cortex-x SessionStart hook — context-file prompt-injection scanner (Tirith wrapper). |
 
-## 4. Standards (35)
+## 4. Standards (37)
 
 Rule tiers — see [`standards/RULE-1.md`](../standards/RULE-1.md) for hierarchy (Rule 0 distribution / 1 invariants / 1.5 coding behavior / 2 critical / 3 process).
 
@@ -145,6 +145,7 @@ Rule tiers — see [`standards/RULE-1.md`](../standards/RULE-1.md) for hierarchy
 | [`coding-behavior-examples`](../standards/coding-behavior-examples.md) | Coding Behavior — Concrete Examples | **Task:** "Add user export." |
 | [`context-engineering`](../standards/context-engineering.md) | Context engineering | The working context is a budget, not a backpack. Past a point, every token you add makes the model reason *worse* — not because the window is full, but because attention dilutes. Manage the budget deliberately. |
 | [`correctness`](../standards/correctness.md) | Correctness — Verification Beyond Structure | **Rule 2 (Critical)** — alongside Security, Testing, Observability. Must-have for any project moving beyond prototype. Review-pipeline flag = blocker. |
+| [`design-systems`](../standards/design-systems.md) | Design systems (token discipline + brownfield reconciliation) | - You've added ≥3 incremental style patches to the same surface and primitives are diverging. |
 | [`documentation`](../standards/documentation.md) | Standard - Documentation (living docs + cortex-doc-regen) | This standard codifies the contract. It supersedes the legacy "Documentation - Knowledge That Outlives Your Memory" guidance for cortex-x repo docs; project-level docs (README, CLAUDE.md, PROGRESS.md, ADRs) keep their original conventions a |
 | [`error-handling`](../standards/error-handling.md) | Error Handling — Fail Gracefully, Recover Automatically | 1. **Fail fast at boundaries, fail gracefully inside.** Validate at API entry, crash early. Within the app, catch and recover. |
 | [`git-workflow`](../standards/git-workflow.md) | Git Workflow — Commit Like a Pro | ``` |
@@ -170,6 +171,7 @@ Rule tiers — see [`standards/RULE-1.md`](../standards/RULE-1.md) for hierarchy
 | [`voice`](../standards/voice.md) | Voice — cortex-x identity & tone charter | The framework is invisible by default. **Claude is the actor, cortex is the environment.** This document is what cortex sounds like across all skills, so the operator hears one coherent agent — not eleven different bots wearing the cortex h |
 | [`web-research`](../standards/web-research.md) | Web Research — Rule 3 standard | cortex-x assumes Claude's training cutoff is **older than the relevant external state** for most non-trivial tasks. Framework versions, library APIs, CVEs, regulatory thresholds, and design trends move faster than any model release. **Imple |
 | [`workflows`](../standards/workflows.md) | Standard Workflows (dynamic multi-agent orchestration) | Decision tree — pick the orchestration primitive that fits the shape of the task, |
+| [`writing`](../standards/writing.md) | Writing without AI slop | Slop is text that looks right and says nothing. It could sit on any company's site unchanged. One phrase is not |
 
 ## 5. Profiles (11)
 
@@ -216,12 +218,13 @@ Reusable Claude Code prompts in `prompts/`. Invoke via `/`-commands or paste-int
 | [`sprint-status`](../prompts/sprint-status.md) | Sprint Status — Parse PROGRESS.md and Report |  |
 | [`steward-setup`](../prompts/steward-setup.md) | Steward setup — guided activation flow |  |
 
-## 7. Review-pipeline agents (10)
+## 7. Review-pipeline agents (11)
 
 Specialized review agents dispatched by R2 review pipeline. Each lives in `agents/` with its own tool allowlist.
 
 | Agent | Tools | Description |
 |---|---|---|
+| [`Explore`](../agents/Explore.md) | - Read | Read-only search agent for broad fan-out searches, for when answering means sweeping many files, directories, or naming conventions and you only need the conclusion, not the file dumps. It reads excerpts rather than whole files, so it locat |
 | [`README`](../agents/README.md) | — |  |
 | [`acceptance-auditor`](../agents/acceptance-auditor.md) | - Read | Reviews diff against acceptance criteria (story/spec/PROGRESS.md). Checks that the implementation actually does what was asked, no more, no less. Has read access to PROGRESS.md, CLAUDE.md, and specs. |
 | [`blind-hunter`](../agents/blind-hunter.md) | - Read | Reviews code diff WITHOUT project context. Catches bugs that contextual reviewers rationalize away. Input: git diff only. No project access, no history, no specs. Surfaces: obvious bugs, typos, logic errors, missing error handling, security |
