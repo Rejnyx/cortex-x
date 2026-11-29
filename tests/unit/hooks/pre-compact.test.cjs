@@ -185,3 +185,78 @@ describe('pre-compact: failure-mid-write resilience', () => {
     );
   });
 });
+
+// 9. 11. 2026: the session's cwd was the memory folder, its plan lived in another repo
+// (PLAN-kosik.md) and another project's PROGRESS.md had been frozen since June.
+describe('pre-compact: trackers the session worked with, frozen trackers', () => {
+  const dirs = [];
+  after(() => { for (const d of dirs) fs.rmSync(d, { recursive: true, force: true }); });
+
+  function transcriptTouching(files) {
+    const t = makeTmpProject('transcript', {});
+    dirs.push(t);
+    const lines = files.map((f) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name: 'Write', input: { file_path: f, content: 'x' } }] } }));
+    const p = path.join(t, 'session.jsonl');
+    fs.writeFileSync(p, lines.join('\n') + '\n');
+    return p;
+  }
+
+  test('a plan written outside cwd ends up in the recovery state with its open stories', () => {
+    const cwd = makeTmpProject('cwd-without-progress', { 'notes.md': 'x' });
+    const repo = makeTmpProject('other-repo', {
+      'src/PLAN-kosik.md': ['# Plan', '', '| Story | Popis | Stav |', '|---|---|---|', '| K0 | Zmerit DOM kosiku | pending |', '| K1 | Sticky souhrn | done |'].join('\n'),
+    });
+    dirs.push(cwd, repo);
+    const plan = path.join(repo, 'src', 'PLAN-kosik.md');
+    const r = runHook('pre-compact', { hook_event_name: 'PreCompact', transcript_path: transcriptTouching([plan]) }, { cwd });
+    assert.equal(r.exitCode, 0, r.stderr);
+    const state = fs.readFileSync(path.join(cwd, '.claude', 'compact-state.md'), 'utf8');
+    assert.match(state, /Other trackers this session worked with/);
+    assert.ok(state.includes(plan), 'plan path listed');
+    assert.match(state, /K0 — pending — Zmerit DOM kosiku/);
+    assert.doesNotMatch(state, /K1 — done/);
+  });
+
+  test('a tracker with a stale banner is named as frozen', () => {
+    const cwd = makeTmpProject('frozen', {
+      'PROGRESS.md': ['# PROGRESS — Kiosek build', '', '> ZASTARALÉ — zamrzlé u 2. session', '', '| # | Polozka | Stav |', '|---|---|---|', '| 0.1 | Editor | done |'].join('\n'),
+    });
+    dirs.push(cwd);
+    const r = runHook('pre-compact', { hook_event_name: 'PreCompact' }, { cwd });
+    assert.equal(r.exitCode, 0, r.stderr);
+    const state = fs.readFileSync(path.join(cwd, '.claude', 'compact-state.md'), 'utf8');
+    assert.match(state, /Frozen trackers — fix, do not work around/);
+    assert.match(state, /ZASTARAL/);
+    assert.match(r.stdout, /FROZEN trackers: 1/);
+  });
+
+  test('open stories untouched for a week count as frozen, history does not', () => {
+    const cwd = makeTmpProject('old-open', {
+      'PROGRESS.md': ['| Story | Popis | Stav |', '|---|---|---|', '| A1 | Neco | pending |'].join('\n'),
+      'archive/PROGRESS-kiosek-historie.md': '> ZASTARALÉ\n',
+    });
+    dirs.push(cwd);
+    const old = Date.now() / 1000 - 10 * 86400;
+    fs.utimesSync(path.join(cwd, 'PROGRESS.md'), old, old);
+    const hist = path.join(cwd, 'archive', 'PROGRESS-kiosek-historie.md');
+    const r = runHook('pre-compact', { hook_event_name: 'PreCompact', transcript_path: transcriptTouching([hist]) }, { cwd });
+    assert.equal(r.exitCode, 0, r.stderr);
+    const state = fs.readFileSync(path.join(cwd, '.claude', 'compact-state.md'), 'utf8');
+    assert.match(state, /1 nedokončených bodů a 1\d dní beze změny/);
+    assert.ok(!state.includes('PROGRESS-kiosek-historie'), 'history file is not a tracker');
+  });
+});
+
+describe('pre-compact: a tracker that only mentions frozen trackers is not frozen', () => {
+  let tmp;
+  after(() => { if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); });
+  test('no banner in capitals, fresh file -> no frozen section', () => {
+    tmp = makeTmpProject('mentions', {
+      'PROGRESS.md': ['# PROGRESS: zivy stav', '', 'Zamrzlý tracker hlásí hooky session-start a pre-compact.', '', '| Story | Popis | Stav |', '|---|---|---|', '| K0 | Zmerit | pending |'].join('\n'),
+    });
+    const r = runHook('pre-compact', { hook_event_name: 'PreCompact' }, { cwd: tmp });
+    assert.equal(r.exitCode, 0, r.stderr);
+    const state = fs.readFileSync(path.join(tmp, '.claude', 'compact-state.md'), 'utf8');
+    assert.doesNotMatch(state, /Frozen trackers/);
+  });
+});

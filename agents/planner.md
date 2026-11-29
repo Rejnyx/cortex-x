@@ -1,5 +1,6 @@
 ---
 name: planner
+effort: high
 description: Reads detected stack + project context, picks 3-5 most relevant research topics from the {profile} × {concern} matrix. Used by Phase 5 Adapt (new-project) and Phase 4 Research (existing-project-audit). Returns a prioritized JSON list of topics for parallel research dispatch.
 model: sonnet
 ---

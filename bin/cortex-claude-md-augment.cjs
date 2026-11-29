@@ -56,7 +56,10 @@ const CLAUDE_MD_PATH = path.join(HOME, '.claude', 'CLAUDE.md');
 // JS-script orchestration of subagents (shared/workflows/r2-review.js + audit.js),
 // fan-out threshold (≥6 agents or multi-stage), hook composition semantics,
 // 1-level nesting limit.
-const BLOCK_VERSION = '6';
+// v7 (2026-09-25): Claude Code v2.1.233+ no longer offers TaskCreate/TodoWrite
+// on Opus 4.8 / Sonnet 5 / Fable 5 and newer; the block now says where the list
+// lives instead and names CLAUDE_CODE_ENABLE_TODO_TOOLS=1.
+const BLOCK_VERSION = '7';
 const CORTEX_BLOCK_START = '<!-- BEGIN cortex-x discipline (v' + BLOCK_VERSION + ') — managed by cortex-claude-md-augment -->';
 const CORTEX_BLOCK_END = '<!-- END cortex-x discipline -->';
 // Match any version of the block (for removal + version-drift detection).
@@ -78,7 +81,7 @@ You are working in an environment where cortex-x is installed (~/.claude/shared/
 
 ### Execution discipline
 
-**Track multi-step work with the task list.** Any task with 3+ distinct steps gets a task list at the start. Use the **Task tools** (\`TaskCreate\` / \`TaskUpdate\` / \`TaskList\` — the default since Claude Code v2.1.142); older builds expose \`TodoWrite\` instead (\`CLAUDE_CODE_ENABLE_TASKS=0\` re-enables it). Exactly ONE task \`in_progress\` at a time. Mark \`completed\` IMMEDIATELY when finished — never batch completions. New discoveries during execution → add as new tasks. This is load-bearing for hackathons + sprints — without it long tasks drift.
+**Track multi-step work with a task list.** Any task with 3+ distinct steps gets a task list at the start. Since Claude Code v2.1.233 the task tools (\`TaskCreate\` / \`TodoWrite\`) are not offered on Opus 4.8, Sonnet 5, Fable 5 and newer models — keep the list as a short checklist in your reply (or the PROGRESS.md section for sprint work), or set \`CLAUDE_CODE_ENABLE_TODO_TOOLS=1\` to bring the tools back. Exactly ONE task \`in_progress\` at a time. Mark \`completed\` IMMEDIATELY when finished — never batch completions. New discoveries during execution → add as new tasks. This is load-bearing for hackathons + sprints — without it long tasks drift.
 
 **Think before code.** State the plan in 1-2 sentences before the first edit. State assumptions you're making. If the plan is wrong, the operator catches it in seconds; if you start coding, the cost is rework.
 
@@ -92,7 +95,7 @@ You are working in an environment where cortex-x is installed (~/.claude/shared/
 
 **Memory.** Per-project \`MEMORY.md\` (this project). Cross-project library: \`$CORTEX_DATA_HOME/projects/<slug>.md\` (populate via paste \`prompts/cortex-sync.md\` at end of session). Sprint state: \`PROGRESS.md\` (pending/in-progress/done/blocked). Check memory before assumptions; recall, then verify the file/symbol still exists before acting on it.
 
-**Discoverability.** Type \`/cortex-help\` to see the slash command menu. \`/cortex-init\` (new project) · \`/audit\` (existing) · \`/test-audit\` (QA lens) · \`/designer\` (UI) · \`/cortex-doctor\` (health check). For nightly autonomous work: \`steward-setup.md\`.
+**Discoverability.** Type \`/cortex-help\` to see the slash command menu. \`/cortex-init\` (new project) · \`/audit\` (existing) · \`/test-audit\` (QA lens) · \`/designer\` (UI) · \`/cortex-doctor\` (health check).
 
 **Safety hooks** are registered in \`~/.claude/settings.json\` if you ran \`cortex-hooks-register\` post-install. Verify: \`cortex-doctor --json\`. Without hooks: no block-destructive guard, no SessionStart context, no auto-orchestrate parallel-agent nudge.
 
@@ -112,7 +115,7 @@ You are working in an environment where cortex-x is installed (~/.claude/shared/
 
 **\`ultrathink\` for architecture decisions / non-trivial refactors / ambiguous bug reports.** Prefix the prompt with the literal token \`ultrathink\` to switch to the 32K-token thinking budget tier (other tiers: \`think\` 4K, \`think hard\`/\`megathink\` 10K). Not every task needs it; lean toward more thinking when the cost of being wrong is high.
 
-**Parallel features → \`claude --worktree <name>\`** (shorthand \`-w\`). Each gets isolated \`.claude/worktrees/<name>/\` on branch \`worktree-<name>\`. Run from the primary worktree before sleeping — cortex Steward refuses to run in a non-primary worktree by default (\`STEWARD_WORKTREE_DENIED\`).
+**Parallel features → \`claude --worktree <name>\`** (shorthand \`-w\`). Each gets isolated \`.claude/worktrees/<name>/\` on branch \`worktree-<name>\`.
 
 **Filesystem-isolate risky subagents with \`isolation: worktree\`.** When dispatching an Agent that WRITES (autonomous loops, bulk refactors, anything that could corrupt the tree), pass \`isolation: "worktree"\` so it works on a throwaway copy — auto-cleaned if it makes no changes, otherwise the branch + path are returned. Read-only review agents (\`blind-hunter\`, \`ssot-enforcer\`, …) don't need it. This is the native containment for the lethal-trifecta risk that \`/ralph-loop\` documents.
 

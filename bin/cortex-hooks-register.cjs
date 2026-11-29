@@ -48,8 +48,10 @@ const SETTINGS_PATH = path.join(HOME, '.claude', 'settings.json');
 // in sync (SSOT enforcement: tests check the two stay aligned).
 const HOOK_SPEC = Object.freeze({
   PreToolUse: [
-    { matcher: 'Bash', hooks: [{ type: 'command', command: 'node "$HOME/.claude/shared/hooks/block-destructive.cjs"', timeout: 5 }] },
-    { matcher: 'Bash', hooks: [{ type: 'command', command: 'node "$HOME/.claude/shared/hooks/pre-commit-review-gate.cjs"', timeout: 6 }] },
+    // onFailure 'block' (Claude Code 2.1.295+): if a gate can't start, times out
+    // or exits oddly, the Bash call is blocked instead of running unchecked.
+    { matcher: 'Bash', hooks: [{ type: 'command', command: 'node "$HOME/.claude/shared/hooks/block-destructive.cjs"', timeout: 5, onFailure: 'block' }] },
+    { matcher: 'Bash', hooks: [{ type: 'command', command: 'node "$HOME/.claude/shared/hooks/pre-commit-review-gate.cjs"', timeout: 6, onFailure: 'block' }] },
     { hooks: [{ type: 'command', command: 'node "$HOME/.claude/shared/hooks/pre-tool-use.cjs"', timeout: 3 }] },
   ],
   PostToolUse: [
@@ -63,6 +65,15 @@ const HOOK_SPEC = Object.freeze({
   ],
   PreCompact: [
     { hooks: [{ type: 'command', command: 'node "$HOME/.claude/shared/hooks/pre-compact.cjs"', timeout: 5 }] },
+  ],
+  PostCompact: [
+    { hooks: [{ type: 'command', command: 'node "$HOME/.claude/shared/hooks/post-compact.cjs"', timeout: 5 }] },
+  ],
+  SubagentStart: [
+    { hooks: [{ type: 'command', command: 'node "$HOME/.claude/shared/hooks/subagent-start.cjs"', timeout: 3 }] },
+  ],
+  TaskCompleted: [
+    { hooks: [{ type: 'command', command: 'node "$HOME/.claude/shared/hooks/task-completed.cjs"', timeout: 3 }] },
   ],
 });
 

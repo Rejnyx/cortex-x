@@ -43,14 +43,14 @@ Before Step 1 detection, read `$CORTEX_DATA_HOME/state.json` (resolves to `~/.co
 English:
 ```
 cortex-x is institutional memory for Claude Code sessions.
-Today: scaffold + audit + nightly Steward agent.
+Today: scaffold + audit.
 In 6 months: a CLAUDE.md that compounds with every commit.
 ```
 
 Czech:
 ```
 cortex-x je institucionální paměť pro Claude Code sessions.
-Dnes: scaffold + audit + noční Steward agent.
+Dnes: scaffold + audit.
 Za 6 měsíců: CLAUDE.md který se nabaluje s každým commitem.
 ```
 
@@ -185,7 +185,7 @@ After the chained workflow finishes (Phase 5 finalize / Phase 7 audit final), do
    Co se nabaluje dál: /cortex-help · /sync na konci sezení · /designer pro UI práci.
    ```
 
-3. **Print the Sprint 2.21 three-tier memory + Steward briefing (30-second explainer).** Most operators have zero idea WHY they end up with `CLAUDE.md` + `PROGRESS.md` + `MEMORY.md` + `cortex/AUDIT.md` + `~/.cortex/projects/<slug>.md` on disk. They need ONE sentence per tier so they know what each does. Print in the operator's prior-turn language; default Czech for this operator. Format must be a table OR compact list, NEVER prose paragraphs (voice charter — counts not narrative).
+3. **Print the Sprint 2.21 three-tier memory briefing (30-second explainer).** Most operators have zero idea WHY they end up with `CLAUDE.md` + `PROGRESS.md` + `MEMORY.md` + `cortex/AUDIT.md` + `~/.cortex/projects/<slug>.md` on disk. They need ONE sentence per tier so they know what each does. Print in the operator's prior-turn language; default Czech for this operator. Format must be a table OR compact list, NEVER prose paragraphs (voice charter — counts not narrative).
 
    English:
 
@@ -196,9 +196,6 @@ After the chained workflow finishes (Phase 5 finalize / Phase 7 audit final), do
    • MEMORY.md        per-project memory index                          you populate, Claude auto-loads
    • cortex/AUDIT.md  + cortex/recommendations.md                       audit deliverables (read-only after Phase 5)
    • ~/.cortex/projects/<slug>.md  cross-project library entry          paste prompts/cortex-sync.md at end of session
-
-   Steward (nightly autopilot) reads cortex/recommendations.md and opens draft PRs while you sleep.
-   Activate: paste ~/.claude/shared/prompts/steward-setup.md  (needs OPENROUTER_API_KEY GitHub secret).
    ```
 
    Czech:
@@ -210,17 +207,9 @@ After the chained workflow finishes (Phase 5 finalize / Phase 7 audit final), do
    • MEMORY.md        per-project memory index                          ty populujes, Claude auto-loaduje
    • cortex/AUDIT.md  + cortex/recommendations.md                       audit deliverables (read-only po Phase 5)
    • ~/.cortex/projects/<slug>.md  cross-project library entry          paste prompts/cortex-sync.md na konci session
-
-   Steward (noční autopilot) přečte cortex/recommendations.md a otevře draft PRs zatímco spíš.
-   Aktivuj: paste ~/.claude/shared/prompts/steward-setup.md  (potřebuje OPENROUTER_API_KEY GitHub secret).
    ```
 
-4. **Offer Steward activation as inline Y/n** (only if `cortex/recommendations.md` was just written by Phase 5 — i.e. mode=new or mode=existing actually finished, AND `.github/workflows/steward.yml` doesn't already exist). Use `AskUserQuestion` with two options:
-
-   - **Activate Steward now** — chain to `~/.claude/shared/prompts/steward-setup.md`. Walks operator through Phase 1-4 of steward-setup. Includes the OPENROUTER_API_KEY secret-create reminder + workflow file copy.
-   - **Maybe later** — exits cleanly with reminder: *"Re-run anytime: paste prompts/steward-setup.md. Steward stays dormant until you do."*
-
-5. **Hooks + CLAUDE.md status reminder** (only if either is missing). Quick check:
+4. **Hooks + CLAUDE.md status reminder** (only if either is missing). Quick check:
    - `cortex-hooks-register --status --json` → if `cortex_entries_total === 0`, suggest `cortex-hooks-register`.
    - `cortex-claude-md-augment --status --json` → if `cortex_block_present === false`, suggest `cortex-claude-md-augment`.
 
@@ -230,7 +219,7 @@ After the chained workflow finishes (Phase 5 finalize / Phase 7 audit final), do
 
    Czech: *"Cortex hooks nejsou registrované — block-destructive + SessionStart + auto-orchestrate jsou neaktivní. Aktivuj: `cortex-hooks-register`."*
 
-6. **Sprint 2.29 — Profile MCP recommendations** (skip if `CORTEX_SUGGEST_MCP=0` or if `~/.cortex/.first-run-mcp-suggested` exists). After hooks status:
+5. **Sprint 2.29 — Profile MCP recommendations** (skip if `CORTEX_SUGGEST_MCP=0` or if `~/.cortex/.first-run-mcp-suggested` exists). After hooks status:
 
    - Resolve the project's profile (from `cortex/cortex-source.yaml` or last-known scaffold profile).
    - If profile YAML has a `recommended_mcp_servers:` block, surface ONE consolidated suggestion per server with its install command + caveats.

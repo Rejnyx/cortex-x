@@ -36,7 +36,7 @@ Do not invoke `/goal` yourself.
 
 ## When NOT to use this skill
 
-- **Cron / unattended overnight maintenance** — use Steward (`docs/steward-runtime.md`). `/goal` is session-scoped; Steward is cron-scoped.
+- **Cron / unattended overnight maintenance**: not covered. cortex Steward was retired on 2026-11-29 and `/goal` is session-scoped.
 - **Quick one-off task <30 min** — use `/start` (Phase 1-3 plan) not `/cortex-goal`.
 - **Just asking a question** — answer directly, no plan needed.
 

@@ -1,6 +1,7 @@
 ---
 name: blind-hunter
-description: Reviews code diff WITHOUT project context. Catches bugs that contextual reviewers rationalize away. Input: git diff only. No project access, no history, no specs. Surfaces: obvious bugs, typos, logic errors, missing error handling, security holes visible in diff alone.
+effort: high
+description: 'Reviews code diff WITHOUT project context. Catches bugs that contextual reviewers rationalize away. Input: git diff only. No project access, no history, no specs. Surfaces: obvious bugs, typos, logic errors, missing error handling, security holes visible in diff alone.'
 tools:
   - Read
   - Grep

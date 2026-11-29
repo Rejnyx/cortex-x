@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-03T10:14:14.300Z",
+  "generated_at": "2026-11-29T19:16:30.204Z",
   "generator": "bin/cortex-capabilities.cjs",
   "note": "AUTO-GENERATED. Do not edit by hand. Re-run `npm run capabilities` to refresh.",
   "action_kinds": [
@@ -531,6 +531,11 @@
       "description": "// Filesystem destruction"
     },
     {
+      "name": "post-compact",
+      "path": "shared/hooks/post-compact.cjs",
+      "description": "cortex-x PostCompact hook — completes the compaction recovery loop."
+    },
+    {
       "name": "post-tool-use",
       "path": "shared/hooks/post-tool-use.cjs",
       "description": "---- Silent error log (observability for catch-swallowed failures) ----"
@@ -543,7 +548,7 @@
     {
       "name": "pre-compact",
       "path": "shared/hooks/pre-compact.cjs",
-      "description": "Build recovery file"
+      "description": "Build recovery file. Unfinished stories only, and capped: a long PROGRESS.md"
     },
     {
       "name": "pre-tool-use",
@@ -553,7 +558,17 @@
     {
       "name": "session-start",
       "path": "shared/hooks/session-start.cjs",
-      "description": "// Detect active sprint/phase (### or ####, NOT marked done)"
+      "description": "Detect project files"
+    },
+    {
+      "name": "subagent-start",
+      "path": "shared/hooks/subagent-start.cjs",
+      "description": "cortex-x SubagentStart hook — discipline propagation into subagents."
+    },
+    {
+      "name": "task-completed",
+      "path": "shared/hooks/task-completed.cjs",
+      "description": "cortex-x TaskCompleted hook — verification gate."
     },
     {
       "name": "tirith-scan",
@@ -621,6 +636,12 @@
       "path": "standards/correctness.md",
       "title": "Correctness — Verification Beyond Structure",
       "description": "**Rule 2 (Critical)** — alongside Security, Testing, Observability. Must-have for any project moving beyond prototype. Review-pipeline flag = blocker."
+    },
+    {
+      "name": "design-systems",
+      "path": "standards/design-systems.md",
+      "title": "Design systems (token discipline + brownfield reconciliation)",
+      "description": "- You've added ≥3 incremental style patches to the same surface and primitives are diverging."
     },
     {
       "name": "documentation",
@@ -771,6 +792,12 @@
       "path": "standards/workflows.md",
       "title": "Standard Workflows (dynamic multi-agent orchestration)",
       "description": "Decision tree — pick the orchestration primitive that fits the shape of the task,"
+    },
+    {
+      "name": "writing",
+      "path": "standards/writing.md",
+      "title": "Writing without AI slop",
+      "description": "Slop is text that looks right and says nothing. It could sit on any company's site unchanged. One phrase is not"
     }
   ],
   "profiles": [
@@ -975,6 +1002,12 @@
     }
   ],
   "agents": [
+    {
+      "name": "Explore",
+      "path": "agents/Explore.md",
+      "description": "Read-only search agent for broad fan-out searches, for when answering means sweeping many files, directories, or naming conventions and you only need the conclusion, not the file dumps. It reads excerpts rather than whole files, so it locat",
+      "tools": "- Read"
+    },
     {
       "name": "README",
       "path": "agents/README.md",
@@ -1248,15 +1281,15 @@
   ],
   "tests": {
     "counts": {
-      "unit": 2865,
-      "contract": 113,
+      "unit": 2972,
+      "contract": 114,
       "integration": 189,
       "smoke": 0
     },
-    "total": 3167
+    "total": 3275
   },
   "code_volume": {
-    "steward_runtime_loc": 36079,
-    "test_code_loc": 44164
+    "steward_runtime_loc": 36229,
+    "test_code_loc": 45670
   }
 }

@@ -113,6 +113,8 @@ Before returning any copy to the operator, scan it against the blocklist. If any
 
 **SSOT for the blocklist**: [`references/cz-cultural-lint.md`](references/cz-cultural-lint.md) § 2 (full EN + CZ banned-word lists, 70+ entries) and § 3 (structural slop shapes: symmetric paragraphs, three-adjective lists, closing-summary phrases, mirror sentences).
 
+The base rules for any text (contrast framings, openers, labels, punctuation) are in `~/.claude/shared/standards/writing.md`; pipe the finished copy through `node ~/.claude/shared/bin/cortex-slop.cjs -` and fix every finding.
+
 Then run the Harry Dry 3-filter on every claim: **Can I visualize it? · Can I falsify it? · Can nobody else say this?** Failure on any filter = rewrite with concrete metric, verifiable promise, or differentiator the competitor can't claim. Examples in [`references/copywriting-frameworks.md`](references/copywriting-frameworks.md) § 12.
 
 ## Phase 5 — CZ localization gates (when language = CZ or both)

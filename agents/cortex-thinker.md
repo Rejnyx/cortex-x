@@ -1,5 +1,6 @@
 ---
 name: cortex-thinker
+effort: medium
 description: Meta-agent that reflects on cortex-x state, detects cross-project patterns, and surfaces proactive suggestions. Invoked at SessionStart, Stop events, or manually via /cortex-reflect. Reads cortex-x/projects/ library and proposes insights grounded in file paths — never hallucinates patterns.
 tools:
   - Read

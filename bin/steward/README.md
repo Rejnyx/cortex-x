@@ -1,5 +1,10 @@
 # bin/steward/
 
+> **Retired 2026-11-29 (David).** All `steward-*.yml` workflows are disabled on GitHub and the activation nudges are gone
+> from session-start, cortex-init, cortex-goal, cortex-help and the CLAUDE.md block. Do not delete `_lib/`: the R2 commit
+> gate (`shared/hooks/pre-commit-review-gate.cjs`) loads `_lib/r2-verdict.cjs` and `_lib/r2-verdict-journal.cjs`.
+> Reason: `~/.cortex/research/claude-ship-a-prikaz-ship-2026-11-29.md`.
+
 Steward autonomous-maintenance runtime. Three orchestrators that share `_lib/` primitives.
 
 ## Orchestrators

@@ -1,5 +1,6 @@
 ---
 name: acceptance-auditor
+effort: medium
 description: Reviews diff against acceptance criteria (story/spec/PROGRESS.md). Checks that the implementation actually does what was asked, no more, no less. Has read access to PROGRESS.md, CLAUDE.md, and specs.
 tools:
   - Read
